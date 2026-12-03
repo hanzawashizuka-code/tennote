@@ -35,7 +35,9 @@ export async function POST(req: Request) {
     ].filter(Boolean).join("\n");
 
     const { text } = await generateText({
-      model: anthropic("claude-opus-4-5"),
+      // claude-opus-4-5 から移行。Opus 5.5 は考える処理（thinking）が常にオンで、
+      // その分も出力トークンに含まれるため maxOutputTokens に余裕を持たせている。
+      model: anthropic("claude-opus-5-5"),
       system: VIDEO_SYSTEM_PROMPT,
       messages: [{
         role: "user",
@@ -47,7 +49,7 @@ export async function POST(req: Request) {
           { type: "text" as const, text: userText },
         ],
       }],
-      maxOutputTokens: 1500,
+      maxOutputTokens: 8000,
     });
 
     return Response.json({ analysis: text });

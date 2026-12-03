@@ -42,8 +42,12 @@ export async function POST(req: Request) {
     async start(controller) {
       try {
         const response = await anthropic.messages.stream({
-          model: "claude-opus-4-6",
-          max_tokens: 2000,
+          // claude-opus-4-6 から移行。Opus 5.5 は考える処理（thinking）が常にオンで、
+          // その分も max_tokens に含まれるため上限に余裕を持たせる。
+          // チャットなので effort は low にして応答の速さを優先する（このモデルの既定は medium）。
+          model: "claude-opus-5-5",
+          max_tokens: 8000,
+          output_config: { effort: "low" },
           system: COACH_SYSTEM_PROMPT,
           messages,
         });
